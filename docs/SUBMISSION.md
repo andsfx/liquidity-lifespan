@@ -28,7 +28,9 @@ This is a temporary Cloudflare quick-tunnel preview. Its origin can change after
 
 ## Demo video
 
-Browser playback URL for the form:
+**Video-host upload pending.** The [official track listing](https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data) requires a video on **YouTube, Loom or X**, viewable by anyone with the link. Andy must upload the MP4 and use the resulting hosted URL in the form. No accepted-host URL has been supplied yet.
+
+MP4 preview for review and download:
 
 https://leasing-pumps-memo-certain.trycloudflare.com/longtail-media/lifespan-demo.mp4
 
@@ -36,7 +38,7 @@ GitHub MP4 download:
 
 https://github.com/andsfx/liquidity-lifespan/raw/refs/heads/main/docs/demo.mp4
 
-[Repository video](demo.mp4) · [Video QA record](evidence/video-qa.json)
+[Repository video](demo.mp4) · [Video QA record](evidence/video-qa.json) · [Public asset verification](evidence/public-assets.json)
 
 Duration: **149.875 seconds (2m 29.9s)**, within the three-minute limit. Format: **1920 x 1080 at 24 fps**, H.264 video and AAC stereo audio at 48 kHz. The rendered MP4 passed a complete FFmpeg decode.
 
@@ -98,7 +100,7 @@ No survival probability, population median lifespan, death rate, 3-day survival 
 
 ## Reproducing the project
 
-Use Node.js 18+ and a CoinGecko Pro API key with the required endpoint access; the release environment uses an Analyst-plan key. Clone the public repository, copy `env.example` to `.env`, set `COINGECKO_API_KEY` privately, run `node collector/collector.mjs`, then `npm run analyze` for an optional JSON artifact and `npm start` for the dashboard. There are zero package dependencies and no frontend build step.
+Use Node.js 18+ and a CoinGecko Pro API key with the required endpoint access; the release environment uses an Analyst-plan key. Clone the public repository, copy `.env.example` to `.env`, set `COINGECKO_API_KEY` privately, run `node collector/collector.mjs`, then `npm run analyze` for an optional JSON artifact and `npm start` for the dashboard. There are zero package dependencies and no frontend build step.
 
 The server recomputes `/data/analysis.json` from raw `discoveries.jsonl` and `snapshots.jsonl`. The collector must run repeatedly to extend the series; the dashboard itself does not collect. Raw observations and `.env` are not committed, so a clean clone must collect real data or receive exact raw inputs privately. It does not contain fabricated demo history. The [README](../README.md) documents configuration, HTTP endpoints, deployment and provenance.
 
@@ -115,7 +117,7 @@ The server recomputes `/data/analysis.json` from raw `discoveries.jsonl` and `sn
 | Per-pool drill-down | [pools.png](screenshots/pools.png) |
 | Mobile overview at 390px | [mobile.png](screenshots/mobile.png) |
 
-All six section screenshots are included in the repository and embedded in the [README](../README.md#screenshots). They document the analysis generated at `2026-12-04T07:57:28.127Z`, with **238 sampled pools and 888 snapshot rows**; later live counts and freshness can differ.
+All six section screenshots are included in the [full section gallery](SCREENSHOTS.md). The [README](../README.md#screenshots) embeds four highlights. They document the analysis generated at `2026-12-04T07:57:28.127Z`, with **238 sampled pools and 888 snapshot rows**; later live counts and freshness can differ.
 
 ## Team and X handles - HUMAN REQUIRED
 
@@ -129,6 +131,6 @@ Liquidity Lifespan is a sampled-pool observational analytics project for Analyti
 
 ## Final human handoff
 
-The video and section screenshots are included. Andy must enter the confirmed team/X details, review the final answers and media, check the links at submission time, and manually submit through the official event page. No entry has been submitted or approved by this package.
+The MP4 and section screenshots are included. Andy must upload the MP4 to YouTube, Loom or X with link access, enter that hosted video URL and the confirmed team/X details, review the answers and media, check the live links at submission time, and submit manually through the official event page. Video-host publication and form submission remain pending. No entry has been submitted or approved by this package.
 
 Market and onchain data attribution: [CoinGecko API](https://www.coingecko.com/en/api).

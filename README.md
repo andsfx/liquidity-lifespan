@@ -35,7 +35,7 @@ The first three percentages divide by pools with known last reserves; `unknown_p
 
 Cohort membership uses each pool's **first snapshot reserve** when known, split at the sample median; a later known reserve does not replace a missing first snapshot. Above-threshold cohort percentages use known latest reserves within each group. Ages and follow-up differ, so cohort differences establish neither prediction nor causation. Maximum drawdown uses chronological observed peaks and subsequent troughs; missing periods can hide intervening moves.
 
-## How CoinGecko and Solana are used
+## How CoinGecko API is used
 
 CoinGecko Onchain API is the sole market data source, authenticated server-side with `x-cg-pro-api-key` at `https://pro-api.coingecko.com`:
 
@@ -44,7 +44,11 @@ CoinGecko Onchain API is the sole market data source, authenticated server-side 
 | `/api/v3/onchain/networks/solana/new_pools?include=base_token,quote_token&page={1,2}` | Sampled discovery, reported creation time, initial reserve/FDV and token metadata. Only previously unseen pools with valid reported creation times no later than now and at most 72 hours old are accepted. |
 | `/api/v3/onchain/networks/solana/pools/multi/{addresses}?include=base_token,quote_token` | Revisit discovered pools in batches of up to 30 addresses; reserve, 1h/6h/24h volume, trades, price change, FDV and market cap. |
 
-[Market and onchain data: CoinGecko API](https://www.coingecko.com/en/api). All pools are requested on the Solana network; this project does not read Solana RPC, deploy a program, connect a wallet or execute trades. Counts, occupancy, thresholds, cohorts and drawdown are this project's calculations, not CoinGecko-provided survival metrics. The stored volume/trade/valuation fields provide context; they do not determine the above/below-threshold classification.
+[Powered by CoinGecko API](https://www.coingecko.com/en/api). Counts, occupancy, thresholds, cohorts and drawdown are this project's calculations, not CoinGecko-provided survival metrics. The stored volume/trade/valuation fields provide context; they do not determine the above/below-threshold classification.
+
+## How Solana is used
+
+Every discovery and revisit request targets the Solana network. Pool and token addresses identify Solana liquidity pools and their base/quote relationships. This project does not read Solana RPC, deploy a program, connect a wallet or execute trades.
 
 Sampling limited pages can miss pools between hourly runs; API outages and worker hibernation can create gaps. The analysis does not forward-fill absent observations. UTC hours with no data are not proof of zero liquidity. The line chart breaks across missing hours, and the discovery chart labels those hours as gaps.
 
@@ -57,7 +61,7 @@ Last-reserve totals combine quotes with different timestamps, omit unknown value
 ```bash
 git clone https://github.com/andsfx/liquidity-lifespan.git
 cd liquidity-lifespan
-cp env.example .env
+cp .env.example .env
 ```
 
 Configure `COINGECKO_API_KEY` privately in `.env`; never commit it. On a development or worker machine, collect actual observations and optionally write a derived JSON artifact:
@@ -110,7 +114,9 @@ Malformed JSONL or invalid observation timestamps fail analysis with file/line d
 
 ## Recorded demo
 
-[Watch the demo](https://leasing-pumps-memo-certain.trycloudflare.com/longtail-media/lifespan-demo.mp4) · [Repository MP4](docs/demo.mp4) · [Video QA record](docs/evidence/video-qa.json)
+The [official track listing](https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data) requires a video hosted on **YouTube, Loom or X**, viewable by anyone with the link. Andy must upload the MP4 there and put that URL in the form; the MP4 links here are review/download copies. Publication to an accepted video host is still pending.
+
+[Watch the demo](https://leasing-pumps-memo-certain.trycloudflare.com/longtail-media/lifespan-demo.mp4) · [Repository MP4](docs/demo.mp4) · [Video QA record](docs/evidence/video-qa.json) · [Public asset verification](docs/evidence/public-assets.json)
 
 **2m 29.9s** (149.875 seconds), within the three-minute limit. The MP4 is 1920 x 1080 at 24 fps, with H.264 video and AAC stereo audio at 48 kHz; a complete FFmpeg decode passed.
 
@@ -145,43 +151,25 @@ These are dated example results, not fixed sample sizes, population estimates or
 
 ## Screenshots
 
-All six release section screenshots are included below. They document the analysis generated at `2026-12-04T07:57:28.127Z`, with **238 sampled pools and 888 snapshot rows**. The live UI requests analysis from the worker's raw observations on page load, so later counts and freshness can differ.
+Four release highlights appear below. The [full section gallery](docs/SCREENSHOTS.md) preserves all 6 captures and their provenance. They document the real capture generated at `2026-12-04T07:57:28.127Z`; later live observations can differ.
+
+This capture contains 238 sampled pools and 888 snapshots. Occupancy describes observed quotes; it is not a survival probability.
 
 ### 1. Overview and freshness
 
-![Liquidity Lifespan observed pool classifications, collection freshness and hourly charts](docs/screenshots/overview.png)
+![Liquidity Lifespan: Overview and freshness](docs/screenshots/overview.png)
 
-Use the observation time and gap indicators alongside the pool counts and non-simultaneous reserve sum.
+### 2. Liquidity occupancy by pool age
 
-### 2. Hourly observations and first discoveries
+![Liquidity Lifespan: Liquidity occupancy by pool age](docs/screenshots/occupancy.png)
 
-![Liquidity Lifespan hourly observed and above-threshold pool counts, plus first discoveries with collection gaps](docs/screenshots/charts.png)
+### 3. Descriptive cohorts
 
-The charts show observed counts and unique first discoveries per UTC hour; marked gaps are hours without observations.
+![Liquidity Lifespan: Descriptive cohorts](docs/screenshots/cohorts.png)
 
-### 3. Liquidity occupancy by pool age
+### 4. Per-pool drill-down
 
-![Liquidity Lifespan age-bucket occupancy with known and unknown observation counts](docs/screenshots/occupancy.png)
-
-This is observed above-threshold occupancy, not a survival curve; empty age buckets remain unavailable.
-
-### 4. Descriptive cohorts
-
-![Liquidity Lifespan cohorts split by first-snapshot reserve with known and unknown denominators](docs/screenshots/cohorts.png)
-
-The groups have different ages and follow-up; their difference is descriptive.
-
-### 5. Per-pool drill-down
-
-![Liquidity Lifespan sortable pool observations with reserves, drawdown, age, volume and threshold-drop elapsed time](docs/screenshots/pools.png)
-
-First-drop elapsed time and drawdown are computed from observed quotes; missing intervals can hide intervening changes.
-
-### 6. Mobile overview
-
-![Liquidity Lifespan overview in the 390px mobile capture](docs/screenshots/mobile.png)
-
-The mobile view retains the dated observation context, counts and freshness indicators.
+![Liquidity Lifespan: Per-pool drill-down](docs/screenshots/pools.png)
 
 ## Worker deployment
 

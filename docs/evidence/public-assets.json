@@ -1,0 +1,64 @@
+{
+  "checked_at": "2026-12-04T10:43:05.214000+00:00",
+  "scope": "Public asset transport and HTML source verification; no new application investigation or collection was performed.",
+  "media": [
+    {
+      "repo": "liquidity-lifespan",
+      "kind": "preview",
+      "url": "https://leasing-pumps-memo-certain.trycloudflare.com/longtail-media/lifespan-demo.mp4",
+      "head": {
+        "status": 200,
+        "content_length": "6508354",
+        "content_type": "video/mp4"
+      },
+      "range": {
+        "status": 206,
+        "content_range": "bytes 0-1023/6508354",
+        "bytes": 1024
+      },
+      "get": {
+        "bytes": 6508354,
+        "sha256": "199fef8bb10a7dd1632bc9ce0c0eae2fd284fe38d6d78ad47234f47a5519198f"
+      },
+      "bytes_match": true,
+      "sha256_match": true,
+      "range_ok": true,
+      "ok": true
+    },
+    {
+      "repo": "liquidity-lifespan",
+      "kind": "github",
+      "url": "https://raw.githubusercontent.com/andsfx/liquidity-lifespan/refs/heads/main/docs/demo.mp4",
+      "head": {
+        "status": 200,
+        "content_length": "6508354",
+        "content_type": "application/octet-stream"
+      },
+      "range": {
+        "status": 206,
+        "content_range": "bytes 0-1023/6508354",
+        "bytes": 1024
+      },
+      "get": {
+        "bytes": 6508354,
+        "sha256": "199fef8bb10a7dd1632bc9ce0c0eae2fd284fe38d6d78ad47234f47a5519198f"
+      },
+      "bytes_match": true,
+      "sha256_match": true,
+      "range_ok": true,
+      "ok": true
+    }
+  ],
+  "app": {
+    "repo": "liquidity-lifespan",
+    "url": "https://leasing-pumps-memo-certain.trycloudflare.com/lifespan/",
+    "status": 200,
+    "bytes": 14798,
+    "coingecko_link_present": true,
+    "worker_ui_sha256": "90fb2131254094132f785b6c8faa14d2687d809a7786ef5d6ab38d85cb03e7e5",
+    "public_ui_sha256": "90fb2131254094132f785b6c8faa14d2687d809a7786ef5d6ab38d85cb03e7e5",
+    "worker_ui_matches": true,
+    "ok": true
+  },
+  "all_ok": true
+}
