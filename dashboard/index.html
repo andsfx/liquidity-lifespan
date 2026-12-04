@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Liquidity Lifespan - Solana new-pool survival</title>
+<title>Liquidity Lifespan - Solana observed liquidity</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -20,15 +20,16 @@
   .card .d { color: #8b949e; font-size: 11px; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
   @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
-  .panel { background: #121821; border: 1px solid #21262d; border-radius: 10px; padding: 14px 16px; }
+  .panel { min-width: 0; overflow-x: auto; background: #121821; border: 1px solid #21262d; border-radius: 10px; padding: 14px 16px; }
   .panel h2 { font-size: 13px; margin: 0 0 10px; color: #adbac7; text-transform: uppercase; letter-spacing: .06em; }
   .legend { display: flex; gap: 14px; font-size: 12px; color: #8b949e; margin-bottom: 6px; }
   .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
   svg { display: block; width: 100%; height: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
   th, td { padding: 6px 8px; border-bottom: 1px solid #21262d; text-align: left; white-space: nowrap; }
   th { color: #8b949e; font-weight: 600; cursor: pointer; user-select: none; }
   th:hover { color: #e6edf3; }
+  th:focus-visible { outline: 2px solid #58a6ff; outline-offset: -2px; }
   td.num, th.num { text-align: right; }
   tr:hover td { background: #161d27; }
   .badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; border: 1px solid; }
@@ -37,7 +38,7 @@
   .stillborn { color: #f85149; border-color: #f8514955; background: #f8514915; }
   .unknown { color: #8b949e; border-color: #8b949e55; background: #8b949e15; }
   .bucket-row { display: flex; align-items: center; gap: 10px; margin: 7px 0; }
-  .bucket-label { width: 64px; color: #adbac7; font-size: 12.5px; }
+  .bucket-label { width: 64px; color: #adbac7; font-size: 12.5px; font-variant-numeric: tabular-nums; }
   .bucket-bar { flex: 1; height: 16px; background: #0b0f14; border: 1px solid #21262d; border-radius: 4px; overflow: hidden; }
   .bucket-fill { height: 100%; }
   .bucket-val { width: 130px; color: #8b949e; font-size: 12px; text-align: right; }
@@ -51,31 +52,32 @@
 <body>
 <div class="wrap">
   <h1>Liquidity Lifespan</h1>
-  <div class="sub">How long do new Solana pools stay liquid? Hourly survival tracking of every pool we see being born - Long Tail hackathon (Analytics track).</div>
+  <div class="sub">Observed liquidity of sampled new Solana pools. Hourly snapshots, explicit missing data and threshold crossings - Long Tail hackathon (Analytics track).</div>
   <div class="chips" id="chips"></div>
-  <div class="cards" id="cards"></div>
+  <div class="cards" id="cards" aria-live="polite"></div>
 
   <div class="grid2">
     <div class="panel">
-      <h2>Alive vs tracked pools per tick</h2>
-      <div class="legend"><span><span class="sw" style="background:#3fb950"></span>alive (&ge; threshold)</span><span><span class="sw" style="background:#58a6ff"></span>tracked</span></div>
+      <h2>Above threshold vs observed pools per UTC hour</h2>
+      <div class="legend"><span><span class="sw" style="background:#3fb950"></span>above threshold</span><span><span class="sw" style="background:#58a6ff"></span>observed</span></div>
       <div id="chart-alive"></div>
     </div>
     <div class="panel">
-      <h2>New pools discovered per tick</h2>
-      <div class="legend"><span><span class="sw" style="background:#bc8cff"></span>new pools</span></div>
+      <h2>New sampled pools first discovered per UTC hour</h2>
+      <div class="legend"><span><span class="sw" style="background:#bc8cff"></span>new pools; gap = no observed hour</span></div>
       <div id="chart-new"></div>
     </div>
   </div>
 
   <div class="panel" style="margin-bottom:18px">
-    <h2>Survival by pool age (% of sampled pools still above threshold)</h2>
+    <h2>Observed liquidity occupancy by pool age</h2>
+    <div class="mono-dim">Last snapshot per pool within each age bucket; percentage excludes unknown. Hover for coverage. Re-entry above threshold is possible. This is not a survival curve.</div>
     <div id="curve"></div>
   </div>
 
   <div class="panel" style="margin-bottom:18px">
-    <h2>What predicts survival (cohort split at medians)</h2>
-    <table><thead><tr><th>Cohort</th><th class="num">Pools</th><th class="num">Alive %</th></tr></thead><tbody id="cohorts"></tbody></table>
+    <h2>Descriptive cohorts (different ages and follow-up)</h2>
+    <table><thead><tr><th>Cohort</th><th class="num">Pools</th><th class="num">Known / unknown</th><th class="num">Above threshold %</th></tr></thead><tbody id="cohorts"></tbody></table>
   </div>
 
   <div class="panel" style="margin-bottom:18px; overflow-x:auto">
@@ -83,10 +85,10 @@
     <table>
       <thead><tr>
         <th data-k="name">Pool</th><th data-k="status">Status</th>
-        <th class="num" data-k="reserve_last">Reserve now</th><th class="num" data-k="peak_reserve_usd">Peak</th>
-        <th class="num" data-k="drawdown_pct">Drawdown %</th><th class="num" data-k="age_hours">Age h</th>
+        <th class="num" data-k="reserve_last">Last reserve</th><th class="num" data-k="peak_reserve_usd">Peak</th>
+        <th class="num" data-k="drawdown_pct">Max drawdown %</th><th class="num" data-k="age_hours">Age h</th>
         <th class="num" data-k="vol_h1_last">Vol 1h</th><th class="num" data-k="tx_h1_last">Tx 1h</th>
-        <th class="num" data-k="price_change_h24_last">24h %</th><th class="num" data-k="wither_hours">Withered after h</th>
+        <th class="num" data-k="price_change_h24_last">24h %</th><th class="num" data-k="wither_hours">First drop elapsed h</th>
       </tr></thead>
       <tbody id="pools"></tbody>
     </table>
@@ -95,7 +97,7 @@
   <ul class="notes" id="notes"></ul>
   <footer>
     Data: CoinGecko Onchain API (<a href="https://www.coingecko.com/en/api">coingecko.com/en/api</a>), Solana network, hourly snapshots.
-    Survival labels, threshold, curve and cohort stats are Liquidity Lifespan's own calculations - they are not Coingecko fields.
+    Occupancy, threshold classifications and cohort statistics are this project's calculations. Occupancy is not a survival probability; coverage is limited to sampled API pages.
   </footer>
 </div>
 <script>
@@ -106,24 +108,33 @@ const shortTok = t => t ? String(t).replace(/^solana_/, '').slice(0, 4) + '…' 
 const poolName = p => p.name || (p.base_token ? shortTok(p.base_token) + '/' + shortTok(p.quote_token || 'solana_sol') : p.pool.slice(0, 6) + '…');
 const W = 520, H = 200, PAD = { l: 46, r: 12, t: 12, b: 26 };
 
+function timelineSlots(tl) {
+  if (!tl.length) return [];
+  const byHour = new Map(tl.map(p => [Date.parse(p.t), p]));
+  const out = [];
+  for (let t = Date.parse(tl[0].t); t <= Date.parse(tl.at(-1).t); t += 3600000) out.push(byHour.get(t) ?? { t: new Date(t).toISOString(), missing: true });
+  return out;
+}
 function lineChart(tl) {
   const n = tl.length;
   if (!n) return '<div class="mono-dim">no ticks yet</div>';
   const maxV = Math.max(1, ...tl.map(p => Math.max(p.tracked, p.alive)));
-  const x = i => PAD.l + (n === 1 ? (W - PAD.l - PAD.r) / 2 : i * (W - PAD.l - PAD.r) / (n - 1));
+  const span = Date.parse(tl[n - 1].t) - Date.parse(tl[0].t);
+  const x = i => PAD.l + (span === 0 ? (W - PAD.l - PAD.r) / 2 : (Date.parse(tl[i].t) - Date.parse(tl[0].t)) / span * (W - PAD.l - PAD.r));
   const y = v => PAD.t + (1 - v / maxV) * (H - PAD.t - PAD.b);
-  const path = k => tl.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p[k]).toFixed(1)).join(' ');
+  const path = k => tl.map((p, i) => (i && Date.parse(p.t) - Date.parse(tl[i - 1].t) <= 3600000 ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p[k]).toFixed(1)).join(' ');
   const dots = k => tl.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p[k]).toFixed(1)}" r="2.6" fill="${k === 'alive' ? '#3fb950' : '#58a6ff'}"/>`).join('');
   const ticksY = [0, maxV / 2, maxV].map(v => `<text x="${PAD.l - 6}" y="${(y(v) + 4).toFixed(1)}" fill="#8b949e" font-size="10" text-anchor="end">${Math.round(v)}</text><line x1="${PAD.l}" y1="${y(v).toFixed(1)}" x2="${W - PAD.r}" y2="${y(v).toFixed(1)}" stroke="#21262d"/>`).join('');
   const t0 = tl[0].t.slice(5, 16).replace('T', ' '), t1 = tl[n - 1].t.slice(5, 16).replace('T', ' ');
   return `<svg viewBox="0 0 ${W} ${H}">${ticksY}<path d="${path('tracked')}" fill="none" stroke="#58a6ff" stroke-width="1.6"/>${dots('tracked')}<path d="${path('alive')}" fill="none" stroke="#3fb950" stroke-width="1.6"/>${dots('alive')}<text x="${PAD.l}" y="${H - 6}" fill="#8b949e" font-size="10">${t0} UTC</text><text x="${W - PAD.r}" y="${H - 6}" fill="#8b949e" font-size="10" text-anchor="end">${t1} UTC</text></svg>`;
 }
 function barChart(tl) {
+  tl = timelineSlots(tl);
   const n = tl.length;
   if (!n) return '<div class="mono-dim">no ticks yet</div>';
-  const maxV = Math.max(1, ...tl.map(p => p.new));
+  const maxV = Math.max(1, ...tl.map(p => p.new ?? 0));
   const bw = (W - 60) / n;
-  const bars = tl.map((p, i) => { const h = (p.new / maxV) * (H - 46); return `<rect x="${(34 + i * bw + 2).toFixed(1)}" y="${(H - 24 - h).toFixed(1)}" width="${Math.max(2, bw - 4).toFixed(1)}" height="${h.toFixed(1)}" fill="#bc8cff" rx="2"/><text x="${(34 + i * bw + bw / 2).toFixed(1)}" y="${H - 10}" fill="#8b949e" font-size="9" text-anchor="middle">${p.t.slice(11, 16)}</text><text x="${(34 + i * bw + bw / 2).toFixed(1)}" y="${(H - 28 - h).toFixed(1)}" fill="#adbac7" font-size="9" text-anchor="middle">${p.new}</text>`; }).join('');
+  const bars = tl.map((p, i) => { const h = ((p.new ?? 0) / maxV) * (H - 46); return `<rect x="${(34 + i * bw + 2).toFixed(1)}" y="${(H - 24 - h).toFixed(1)}" width="${Math.max(2, bw - 4).toFixed(1)}" height="${h.toFixed(1)}" fill="#bc8cff" rx="2"/><text x="${(34 + i * bw + bw / 2).toFixed(1)}" y="${H - 10}" fill="#8b949e" font-size="9" text-anchor="middle">${p.t.slice(11, 16)}</text><text x="${(34 + i * bw + bw / 2).toFixed(1)}" y="${(H - 28 - h).toFixed(1)}" fill="#adbac7" font-size="9" text-anchor="middle">${p.missing ? 'gap' : p.new}</text>`; }).join('');
   return `<svg viewBox="0 0 ${W} ${H}"><line x1="34" y1="${H - 24}" x2="${W - 12}" y2="${H - 24}" stroke="#21262d"/>${bars}<text x="30" y="${H - 20}" fill="#8b949e" font-size="10" text-anchor="end">0</text></svg>`;
 }
 
@@ -132,8 +143,8 @@ function renderPools() {
   const cmp = (a, b) => { const va = a[sortKey] ?? (typeof a[sortKey] === 'string' ? '' : -Infinity), vb = b[sortKey] ?? (typeof b[sortKey] === 'string' ? '' : -Infinity); if (typeof va === 'string' || typeof vb === 'string') return String(va).localeCompare(String(vb)) * -sortDir; return (va - vb) * sortDir; };
   document.getElementById('pools').innerHTML = pools.slice().sort(cmp).map(p => `<tr>
     <td title="${esc(p.pool)}">${esc(poolName(p))}</td>
-    <td><span class="badge ${p.status}">${p.status}</span></td>
-    <td class="num">${usd(p.reserve_last)}</td><td class="num">${usd(p.peak_reserve_usd)}</td>
+    <td><span class="badge ${p.status}">${({alive:'above threshold',withered:'below after liquid',stillborn:'only observed below',unknown:'unknown'})[p.status]}</span></td>
+    <td class="num" title="Last seen: ${esc(p.last_seen ?? 'never')}; lag to latest: ${p.lag_to_latest_hours ?? '?'}h">${usd(p.reserve_last)}</td><td class="num">${usd(p.peak_reserve_usd)}</td>
     <td class="num">${p.drawdown_pct == null ? '-' : p.drawdown_pct + '%'}</td>
     <td class="num">${p.age_hours == null ? '-' : p.age_hours}</td>
     <td class="num">${usd(p.vol_h1_last)}</td><td class="num">${num(p.tx_h1_last)}</td>
@@ -141,32 +152,37 @@ function renderPools() {
     <td class="num">${p.wither_hours ?? '-'}</td></tr>`).join('');
 }
 
-fetch('/data/analysis.json').then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(A => {
+fetch('data/analysis.json').then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(A => {
   const c = A.counts, s = A.shares;
   document.getElementById('chips').innerHTML =
-    `<span class="chip">pool ages up to ${A.window.pool_age_max_hours ?? 0}h (${A.window.ticks} batch stamps)</span>` +
+    `<span class="chip">pool ages up to ${A.window.pool_age_max_hours ?? '-'}h (${A.window.ticks} observed UTC hours)</span>` +
     `<span class="chip">threshold $${A.threshold_usd.toLocaleString('en-US')}</span>` +
-    `<span class="chip">generated ${A.generated_at.slice(0, 16).replace('T', ' ')} UTC</span>`;
+    `<span class="chip">generated ${A.generated_at.slice(0, 16).replace('T', ' ')} UTC</span>` +
+    `<span class="chip">latest observation ${A.window.latest_snapshot_age_hours ?? '-'}h ago; max per-pool gap ${A.window.max_observation_gap_hours}h</span>`;
   const card = (k, v, d) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
   document.getElementById('cards').innerHTML =
     card('Pools tracked', c.pools, 'discovered from CoinGecko new_pools') +
-    card('Alive', c.alive, `${s.alive_pct ?? 0}% of known`) +
-    card('Withered', c.withered, `${s.withered_pct ?? 0}% died after being liquid`) +
-    card('Stillborn', c.stillborn, `${s.stillborn_pct ?? 0}% never crossed threshold`) +
-    card('Unknown', c.unknown, `${s.unknown_pct ?? 0}% no reserve figure`) +
-    card('Median wither', s ? `${A.summary.median_wither_hours ?? '-'}h` : '-', 'after first being liquid') +
-    card('Liquidity now', usd(A.summary.total_reserve_usd), 'sum of last reserves');
+    card('Above threshold', c.alive, `${s.alive_pct == null ? 'n/a' : s.alive_pct + '%'} of ${s.denominator_known} known`) +
+    card('Below after liquid', c.withered, `${s.withered_pct == null ? 'n/a' : s.withered_pct + '%'} of known; may recover`) +
+    card('Only observed below', c.stillborn, `${s.stillborn_pct == null ? 'n/a' : s.stillborn_pct + '%'} of known; earlier history unknown`) +
+    card('Unknown', c.unknown, `${s.unknown_pct == null ? 'n/a' : s.unknown_pct + '%'} of all ${s.denominator_all}; missing reserve`) +
+    card('Observed first drops', A.transitions.observed_first_drops, `of ${A.transitions.ever_observed_liquid} ever observed liquid; not a death rate`) +
+    card('Latest known reserves', usd(A.summary.total_reserve_usd), 'sum of non-simultaneous last quotes');
   document.getElementById('chart-alive').innerHTML = lineChart(A.timeline);
   document.getElementById('chart-new').innerHTML = barChart(A.timeline);
-  document.getElementById('curve').innerHTML = A.curve.map(b => {
-    const w = b.survival_pct == null ? 0 : b.survival_pct;
-    const col = b.survival_pct == null ? '#8b949e' : w >= 70 ? '#3fb950' : w >= 40 ? '#d29922' : '#f85149';
-    return `<div class="bucket-row"><div class="bucket-label">${b.bucket}</div><div class="bucket-bar"><div class="bucket-fill" style="width:${w}%;background:${col}"></div></div><div class="bucket-val">${b.survival_pct == null ? 'not enough data' : b.survival_pct + '% alive (n=' + b.at_risk + ')'}</div></div>`;
+  document.getElementById('curve').innerHTML = A.occupancy.map(b => {
+    const w = b.occupancy_pct == null ? 0 : b.occupancy_pct;
+    const col = b.occupancy_pct == null ? '#8b949e' : w >= 70 ? '#3fb950' : w >= 40 ? '#d29922' : '#f85149';
+    return `<div class="bucket-row"><div class="bucket-label">${b.bucket}</div><div class="bucket-bar"><div class="bucket-fill" style="width:${w}%;background:${col}"></div></div><div class="bucket-val" style="width:190px" title="${b.observed} observed; ${b.unknown} unknown">${b.occupancy_pct == null ? 'n/a; ' + b.observed + ' observed' : b.occupancy_pct + '% (' + b.above_threshold + '/' + b.known + ' known); ' + b.unknown + ' unknown'}</div></div>`;
   }).join('');
-  document.getElementById('cohorts').innerHTML = A.cohorts.length ? A.cohorts.map(co => `<tr><td>${esc(co.label)}</td><td class="num">${co.n}</td><td class="num">${co.alive_pct == null ? '-' : co.alive_pct + '%'}</td></tr>`).join('') : '<tr><td colspan="3" class="mono-dim">not enough data yet</td></tr>';
+  document.getElementById('cohorts').innerHTML = A.cohorts.length ? A.cohorts.map(co => `<tr><td>${esc(co.label)}</td><td class="num">${co.n}</td><td class="num">${co.known} / ${co.unknown}</td><td class="num">${co.alive_pct == null ? '-' : co.alive_pct + '%'}</td></tr>`).join('') : '<tr><td colspan="4" class="mono-dim">not enough data yet</td></tr>';
   document.getElementById('notes').innerHTML = A.notes.map(n => `<li>${esc(n)}</li>`).join('');
   pools = A.pools; renderPools();
-  document.querySelectorAll('th[data-k]').forEach(th => th.addEventListener('click', () => { const k = th.dataset.k; if (sortKey === k) sortDir *= -1; else { sortKey = k; sortDir = k === 'name' || k === 'status' ? 1 : -1; } renderPools(); }));
+  document.querySelectorAll('th[data-k]').forEach(th => {
+    th.tabIndex = 0;
+    th.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); th.click(); } });
+    th.addEventListener('click', () => { const k = th.dataset.k; if (sortKey === k) sortDir *= -1; else { sortKey = k; sortDir = k === 'name' || k === 'status' ? 1 : -1; } renderPools(); });
+  });
 }).catch(e => {
   document.getElementById('cards').innerHTML = `<div class="card"><div class="k">error</div><div class="d">${esc(String(e))}</div></div>`;
 });

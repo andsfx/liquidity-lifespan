@@ -3,10 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "How long do new Solana pools stay liquid? Hourly survival tracking via the Coingecko on-chain API. Long Tail hackathon (Analytics track).",
-  "engines": { "node": ">=18" },
+  "description": "Observed liquidity occupancy and threshold crossings in sampled new Solana pools; CoinGecko Onchain API.",
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "analyze": "node analysis/analyze.mjs",
-    "start": "node analysis/serve.mjs"
+    "start": "node analysis/serve.mjs",
+    "test": "node --test tests/*.test.mjs"
   }
 }

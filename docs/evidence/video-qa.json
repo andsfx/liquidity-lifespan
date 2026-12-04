@@ -1,0 +1,88 @@
+{
+  "verified_at": "2026-12-04T10:03:41.558354+00:00",
+  "path": "/workspace/longtail-media/lifespan-video/lifespan-demo.mp4",
+  "bytes": 6508354,
+  "sha256": "199fef8bb10a7dd1632bc9ce0c0eae2fd284fe38d6d78ad47234f47a5519198f",
+  "duration_seconds": 149.875,
+  "video": {
+    "codec_name": "h264",
+    "profile": "High",
+    "width": 1920,
+    "height": 1080,
+    "pix_fmt": "yuv420p",
+    "r_frame_rate": "24/1",
+    "nb_frames": "3597"
+  },
+  "audio": {
+    "codec_name": "aac",
+    "profile": "LC",
+    "sample_rate": "48000",
+    "channels": 2,
+    "duration": "149.875000"
+  },
+  "decoder_exit": 0,
+  "decoder_log_bytes": 0,
+  "mean_volume_db": -20.8,
+  "max_volume_db": -1.5,
+  "scene_audio": [
+    {
+      "title": "How long does liquidity stay?",
+      "mean_volume_db": -20.2
+    },
+    {
+      "title": "One snapshot is only one moment.",
+      "mean_volume_db": -20.3
+    },
+    {
+      "title": "Missing time stays missing.",
+      "mean_volume_db": -20.6
+    },
+    {
+      "title": "Read the denominator.",
+      "mean_volume_db": -20.4
+    },
+    {
+      "title": "A drop is an observed interval.",
+      "mean_volume_db": -20.2
+    },
+    {
+      "title": "Every chart has an audit trail.",
+      "mean_volume_db": -20.4
+    },
+    {
+      "title": "Keep collecting. Keep checking.",
+      "mean_volume_db": -20.6
+    }
+  ],
+  "frames": [
+    {
+      "time": 2,
+      "path": "/workspace/longtail-media/lifespan-video/qa/mp4-frame-2s.png"
+    },
+    {
+      "time": 27,
+      "path": "/workspace/longtail-media/lifespan-video/qa/mp4-frame-27s.png"
+    },
+    {
+      "time": 48,
+      "path": "/workspace/longtail-media/lifespan-video/qa/mp4-frame-48s.png"
+    },
+    {
+      "time": 72,
+      "path": "/workspace/longtail-media/lifespan-video/qa/mp4-frame-72s.png"
+    },
+    {
+      "time": 94,
+      "path": "/workspace/longtail-media/lifespan-video/qa/mp4-frame-94s.png"
+    },
+    {
+      "time": 117,
+      "path": "/workspace/longtail-media/lifespan-video/qa/mp4-frame-117s.png"
+    },
+    {
+      "time": 142,
+      "path": "/workspace/longtail-media/lifespan-video/qa/mp4-frame-142s.png"
+    }
+  ],
+  "contact_sheet": "/workspace/longtail-media/lifespan-video/qa/mp4-contact-sheet.jpg"
+}

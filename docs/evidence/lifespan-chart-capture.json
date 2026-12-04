@@ -1,0 +1,16 @@
+{
+  "captured_at": "2026-12-04T09:07:12.276Z",
+  "page_url": "http://127.0.0.1/lifespan/",
+  "analysis_generated_at": "2026-12-04T07:57:28.127Z",
+  "source": "/workspace/longtail-media/evidence/lifespan-live.json",
+  "method": "Real Chromium screenshot of deployed UI with request fulfilled only in this browser from the unchanged genuine archived analysis JSON; no server or source mutation.",
+  "viewport": {
+    "width": 1440,
+    "height": 1000,
+    "deviceScaleFactor": 1.5
+  },
+  "screenshot": "evidence/lifespan/charts.png",
+  "dom_text": "ABOVE THRESHOLD VS OBSERVED POOLS PER UTC HOUR\nabove threshold\nobserved\n0\n119\n238\n12-04 02:00 UTC\n12-04 07:00 UTC\nNEW SAMPLED POOLS FIRST DISCOVERED PER UTC HOUR\nnew pools; gap = no observed hour\n02:00\n92\n03:00\n40\n04:00\ngap\n05:00\ngap\n06:00\n37\n07:00\n69\n0",
+  "chips": "pool ages up to 4.7h (4 observed UTC hours)\nthreshold $1,000\ngenerated 2026-12-04 07:57 UTC\nlatest observation 0.56h ago; max per-pool gap 2.23h",
+  "errors": []
+}
