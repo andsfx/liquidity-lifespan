@@ -144,7 +144,7 @@ function renderPools() {
 fetch('/data/analysis.json').then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(A => {
   const c = A.counts, s = A.shares;
   document.getElementById('chips').innerHTML =
-    `<span class="chip">window ${A.window.hours}h / ${A.window.ticks} ticks</span>` +
+    `<span class="chip">pool ages up to ${A.window.pool_age_max_hours ?? 0}h (${A.window.ticks} batch stamps)</span>` +
     `<span class="chip">threshold $${A.threshold_usd.toLocaleString('en-US')}</span>` +
     `<span class="chip">generated ${A.generated_at.slice(0, 16).replace('T', ' ')} UTC</span>`;
   const card = (k, v, d) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;

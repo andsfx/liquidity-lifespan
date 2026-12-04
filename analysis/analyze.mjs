@@ -120,16 +120,22 @@ export function analyze(dataDir, opts = {}) {
     };
   });
 
-  // ---- timeline per snapshot tick ---------------------------------------
-  const ticks = [...new Set(snaps.map((s) => s.t))].sort();
+  // ---- timeline per hourly tick (multi-pool batches stamp per batch; group by hour) ----
+  const hourKey = (t) => t.slice(0, 13) + ':00:00Z';
+  const hourKeys = [...new Set(snaps.map((s) => hourKey(s.t)))].sort();
   let prevTracked = 0;
-  const timeline = ticks.map((t) => {
-    const rows = snaps.filter((s) => s.t === t);
-    const known = rows.filter((r) => r.reserve_usd != null);
+  const timeline = hourKeys.map((hk) => {
+    const rows = snaps.filter((s) => hourKey(s.t) === hk);
+    const latest = new Map();
+    for (const r of rows) {
+      const cur = latest.get(r.pool);
+      if (!cur || r.t > cur.t) latest.set(r.pool, r);
+    }
+    const known = [...latest.values()].filter((r) => r.reserve_usd != null);
     const alive = known.filter((r) => r.reserve_usd >= threshold);
-    const tracked = rows.length;
+    const tracked = latest.size;
     const out = {
-      t,
+      t: hk,
       tracked,
       with_liquidity: known.length,
       alive: alive.length,
@@ -215,10 +221,12 @@ export function analyze(dataDir, opts = {}) {
   };
   const known = counts.pools - counts.unknown;
   const pct = (n) => (known ? round((n / known) * 100, 1) : null);
-  const windowHours = ticks.length >= 2 ? round(hoursBetween(ticks[0], ticks[ticks.length - 1]), 1) : 0;
+  const windowHours = hourKeys.length >= 2 ? round(hoursBetween(hourKeys[0], hourKeys[hourKeys.length - 1]), 1) : 0;
+  const poolAgeMax = round(Math.max(0, ...pools.map((p) => p.age_hours ?? 0)), 1);
 
   const notes = [];
-  if (windowHours < 72) notes.push(`Snapshots cover ${windowHours}h of pool lifetimes so far - the 12h+ buckets are thin and the curve will sharpen as the collector keeps running.`);
+  if (poolAgeMax < 72) notes.push(`Tracked pools are up to ${poolAgeMax}h old so far - the 12h+ survival buckets have no samples yet and the curve will sharpen as the collector keeps running hourly.`);
+  notes.push(`Each collector tick stamps one timestamp per multi-pool batch (<=30 addresses), so a single tick can show several timestamps; per-tick "new" counts are cumulative-tracked diffs.`);
   notes.push(`"Alive" means last observed reserve >= $${threshold.toLocaleString('en-US')} (LIQUIDITY_THRESHOLD env). Wither/stillborn labels are our own definitions, not Coingecko fields.`);
   if (counts.unknown) notes.push(`${counts.unknown} pools have no usable reserve figure yet (API returned null liquidity at every tick) - counted as unknown, never guessed.`);
   notes.push('Survival buckets sample each pool at its snapshot nearest the bucket midpoint (±1.5h); pools not yet observed in a bucket are excluded from that bucket.');
@@ -226,7 +234,7 @@ export function analyze(dataDir, opts = {}) {
   return {
     generated_at: new Date().toISOString(),
     threshold_usd: threshold,
-    window: { first_tick: ticks[0] ?? null, last_tick: ticks[ticks.length - 1] ?? null, hours: windowHours, ticks: ticks.length },
+    window: { first_tick: hourKeys[0] ?? null, last_tick: hourKeys[hourKeys.length - 1] ?? null, hours: windowHours, ticks: hourKeys.length, pool_age_max_hours: poolAgeMax },
     counts,
     shares: { alive_pct: pct(counts.alive), withered_pct: pct(counts.withered), stillborn_pct: pct(counts.stillborn), unknown_pct: pct(counts.unknown) },
     summary: {
