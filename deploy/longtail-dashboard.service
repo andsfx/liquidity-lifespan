@@ -1,0 +1,14 @@
+[Unit]
+Description=Liquidity Lifespan dashboard (analysis + static UI, recomputed per request)
+After=network-online.target
+
+[Service]
+WorkingDirectory=/workspace/longtail
+ExecStart=/usr/local/bin/node analysis/serve.mjs
+Environment=PORT=3001
+Environment=LONGTAIL_DATA_DIR=/workspace/longtail/data
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

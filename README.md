@@ -39,8 +39,8 @@ All data is Solana-specific: pools on the Solana network (`network=solana`), poo
 
 - [x] Collector live since 2026-12-04 02:50 UTC, hourly snapshots (build window day 4)
 - [x] First full tick: 92 pools discovered + snapshotted
-- [ ] Survival analysis
-- [ ] Dashboard
+- [x] Survival analysis (`analysis/analyze.mjs`) + cohorts
+- [x] Dashboard (`dashboard/index.html` + `analysis/serve.mjs`, port 3001)
 - [ ] Demo video
 
 ## Setup
@@ -48,8 +48,13 @@ All data is Solana-specific: pools on the Solana network (`network=solana`), poo
 ```bash
 cp env.example .env        # add your Coingecko API key. Never commit .env
 node collector/collector.mjs --once   # one tick
+node analysis/analyze.mjs             # survival analysis -> data/analysis.json
+node analysis/serve.mjs               # dashboard on http://127.0.0.1:3001
 # production: install deploy/*.service + deploy/*.timer into /etc/systemd/system
 ```
+
+Dashboard recomputes the analysis on every request, so it is always current with the latest snapshot.
+`LIQUIDITY_THRESHOLD` (default `1000` USD) defines the alive/withered/stillborn split; set it before starting the server to recalibrate.
 
 Data layout under `data/`:
 
