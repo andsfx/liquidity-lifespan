@@ -4,9 +4,9 @@ Liquidity Lifespan shows how liquidity is observed to change in sampled new Sola
 
 Built for [Long Tail: A Solana Hackathon](https://superteam.fun/earn/hackathon/long-tail), **Analytics, Data & Media with CoinGecko Data**. Despite the project name, the release measures observed liquidity; **it does not estimate pool lifespan or survival probability**.
 
-[Public repository](https://github.com/andsfx/liquidity-lifespan) · [Live preview](https://leasing-pumps-memo-certain.trycloudflare.com/lifespan/) · [Watch demo (2m 29.9s)](https://leasing-pumps-memo-certain.trycloudflare.com/longtail-media/lifespan-demo.mp4) · [Submission answers](docs/SUBMISSION.md)
+[Public repository](https://github.com/andsfx/liquidity-lifespan) · [Web demo (recorded analysis)](https://andsfx.github.io/liquidity-lifespan/) · [Watch demo (2m 29.9s)](https://andsfx.github.io/liquidity-lifespan/demo.mp4) · [Submission answers](docs/SUBMISSION.md)
 
-The preview and browser playback use a temporary Cloudflare quick tunnel. Its origin can change after a restart; retain the trailing `/lifespan/` path for the app. The recorded demo also has a [GitHub MP4 download](https://github.com/andsfx/liquidity-lifespan/raw/refs/heads/main/docs/demo.mp4).
+The GitHub Pages demo renders the real analysis captured at **2026-12-04 07:57:28.127 UTC**, covering **238 pools** and **888 snapshots**. Charts and table sorting work in the browser. The latest observation in that capture is **2026-12-04 07:23:48.074 UTC**; the page does not collect or recompute market data. The dashboard and [video](https://andsfx.github.io/liquidity-lifespan/demo.mp4) are hosted on GitHub, independently of the worker or a tunnel. A [GitHub MP4 download](https://github.com/andsfx/liquidity-lifespan/raw/refs/heads/main/docs/demo.mp4) is also available.
 
 ## What the dashboard measures
 
@@ -116,7 +116,7 @@ Malformed JSONL or invalid observation timestamps fail analysis with file/line d
 
 The [official track listing](https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data) requires a video hosted on **YouTube, Loom or X**, viewable by anyone with the link. Andy must upload the MP4 there and put that URL in the form; the MP4 links here are review/download copies. Publication to an accepted video host is still pending.
 
-[Watch the demo](https://leasing-pumps-memo-certain.trycloudflare.com/longtail-media/lifespan-demo.mp4) · [Repository MP4](docs/demo.mp4) · [Video QA record](docs/evidence/video-qa.json) · [Public asset verification](docs/evidence/public-assets.json)
+[Watch the demo](https://andsfx.github.io/liquidity-lifespan/demo.mp4) · [Repository MP4](docs/demo.mp4) · [Video QA record](docs/evidence/video-qa.json) · [Public asset verification](docs/evidence/public-assets.json)
 
 **2m 29.9s** (149.875 seconds), within the three-minute limit. The MP4 is 1920 x 1080 at 24 fps, with H.264 video and AAC stereo audio at 48 kHz; a complete FFmpeg decode passed.
 
@@ -124,7 +124,7 @@ The video combines section screenshots with English narration, rendered on the w
 
 ## Demo walkthrough
 
-1. Open the preview and read **generated**, latest-observation age, maximum per-pool gap and threshold before interpreting the headline counts.
+1. Open the GitHub Pages demo and read the recorded generation time, absolute latest-observation time, maximum per-pool gap and threshold before interpreting the counts. For a new analysis, run the local server against collected observations. The web demo stays on its dated capture until republished.
 2. Compare **Above threshold**, **Below after liquid**, **Only observed below** and **Unknown**. Known/all denominators differ. The last-quote reserve sum is explicitly non-simultaneous.
 3. Read the observed-pool and first-discovery charts. New counts are unique discovery events, not changes in batch size; empty hours are collection gaps.
 4. Inspect **Observed liquidity occupancy by pool age**. Each pool contributes its last quote in that bucket. Read above/known and unknown counts; older buckets can legitimately have no observations.

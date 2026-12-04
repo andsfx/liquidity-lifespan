@@ -22,9 +22,9 @@ https://github.com/andsfx/liquidity-lifespan
 
 ## Live demo URL
 
-https://leasing-pumps-memo-certain.trycloudflare.com/lifespan/
+https://andsfx.github.io/liquidity-lifespan/
 
-This is a temporary Cloudflare quick-tunnel preview. Its origin can change after a restart, and it depends on the worker being available. Keep the trailing `/lifespan/` path. The dashboard recomputes analysis from collected observations when requested; a new generation time does not imply that fresh market observations have arrived.
+This GitHub Pages demo renders the real analysis generated at **2026-12-04 07:57:28.127 UTC**, with **238 pools** and **888 snapshots**, and latest observations at **2026-12-04 07:23:48.074 UTC**. Charts and pool sorting remain interactive. This is a dated captured analysis; page reload does not collect or recompute market data. Running the local server against collected observations produces new analyses. The hosted page and MP4 do not depend on the worker or a tunnel.
 
 ## Demo video
 
@@ -32,7 +32,7 @@ This is a temporary Cloudflare quick-tunnel preview. Its origin can change after
 
 MP4 preview for review and download:
 
-https://leasing-pumps-memo-certain.trycloudflare.com/longtail-media/lifespan-demo.mp4
+https://andsfx.github.io/liquidity-lifespan/demo.mp4
 
 GitHub MP4 download:
 
@@ -42,7 +42,7 @@ https://github.com/andsfx/liquidity-lifespan/raw/refs/heads/main/docs/demo.mp4
 
 Duration: **149.875 seconds (2m 29.9s)**, within the three-minute limit. Format: **1920 x 1080 at 24 fps**, H.264 video and AAC stereo audio at 48 kHz. The rendered MP4 passed a complete FFmpeg decode.
 
-The worker-rendered video combines section screenshots with English narration. It presents the analysis generated at `2026-12-04T07:57:28.127Z`: **238 sampled pools**, **888 snapshots** and a **4.69-hour** observation window, with **zero unknown latest reserves** in that capture. The walkthrough covers freshness, hourly observations, occupancy, descriptive cohorts, pool rows and provenance. It is a walkthrough of that dated capture, not a screencast of a new analysis request. Browser playback shares the temporary tunnel described above; the GitHub link provides the repository download.
+The worker-rendered video combines section screenshots with English narration. It presents the analysis generated at `2026-12-04T07:57:28.127Z`: **238 sampled pools**, **888 snapshots** and a **4.69-hour** observation window, with **zero unknown latest reserves** in that capture. The walkthrough covers freshness, hourly observations, occupancy, descriptive cohorts, pool rows and provenance. It is a walkthrough of that dated capture, not a screencast of a new analysis request. Browser playback is hosted on GitHub Pages; the GitHub repository link provides a download copy.
 
 ## Problem and intended users
 
