@@ -116,7 +116,9 @@ Malformed JSONL or invalid observation timestamps fail analysis with file/line d
 
 The [official track listing](https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data) requires a video hosted on **YouTube, Loom or X**, viewable by anyone with the link. Andy must upload the MP4 there and put that URL in the form; the MP4 links here are review/download copies. Publication to an accepted video host is still pending.
 
-[Watch the demo](https://andsfx.github.io/liquidity-lifespan/demo.mp4) · [Repository MP4](docs/demo.mp4) · [Video QA record](docs/evidence/video-qa.json) · [Public asset verification](docs/evidence/public-assets.json)
+[Watch the demo](https://andsfx.github.io/liquidity-lifespan/demo.mp4) · [Repository MP4](docs/demo.mp4) · [Video QA record](docs/evidence/video-qa.json) · [Public asset verification](docs/evidence/public-assets.json) · [Published page QA](docs/evidence/pages-qa.json)
+
+The published page was checked with headless Chrome: HTTP 200 from `main`/`docs`, 238 pool rows rendered, table sorting changed their order, the page fit a 390 px viewport, and MP4 metadata and playback loaded. The captured page made no analysis API request. Open the project URL above; the user-site root `https://andsfx.github.io/` returns 404.
 
 **2m 29.9s** (149.875 seconds), within the three-minute limit. The MP4 is 1920 x 1080 at 24 fps, with H.264 video and AAC stereo audio at 48 kHz; a complete FFmpeg decode passed.
 
